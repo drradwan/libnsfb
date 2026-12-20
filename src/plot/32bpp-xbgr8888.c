@@ -28,37 +28,11 @@ static inline uint32_t *get_xy_loc(nsfb_t *nsfb, int x, int y)
         return (void *)(nsfb->ptr + (y * nsfb->linelen) + (x << 2));
 }
 
-#ifdef NSFB_BE_BYTE_ORDER
+/* A pixel is a colour, 0xAABBGGRR, in the byte order of the machine: bitmaps
+ * of this format are also plotted from, as arrays of nsfb_colour_t. */
 
 /**
- * convert a 32bpp big endian pixel value to netsurf colour
- *
- * \param nsfb The framebuffer
- * \param pixel The pixel value
- * \return The netsurf colour value.
- */
-static inline nsfb_colour_t pixel_to_colour(UNUSED nsfb_t *nsfb, uint32_t pixel)
-{
-        /** \todo fix this conversion as it is probably wrong */
-        return (pixel >> 8) & ~0xFF000000U;
-}
-
-/**
- * convert a colour value to a big endian 32bpp pixel value
- *
- * \param nsfb The framebuffer
- * \param c The framebuffer colour
- * \return A pixel value ready for screen output.
- */
-static inline uint32_t colour_to_pixel(UNUSED nsfb_t *nsfb, nsfb_colour_t c)
-{
-        return ((c & 0xFF) << 24) | ((c & 0xFF00) << 8) | ((c & 0xFF0000) >> 8);
-}
-
-#else
-
-/**
- * convert a 32bpp little endian pixel value to netsurf colour
+ * convert a 32bpp pixel value to netsurf colour
  *
  * \param nsfb The framebuffer
  * \param pixel The pixel value
@@ -71,7 +45,7 @@ static inline nsfb_colour_t pixel_to_colour(UNUSED nsfb_t *nsfb, uint32_t pixel)
 
 
 /**
- * convert a colour value to a little endian 32bpp pixel value
+ * convert a colour value to a 32bpp pixel value
  *
  * \param nsfb The framebuffer
  * \param c The netsurf colour
@@ -81,8 +55,6 @@ static inline uint32_t colour_to_pixel(UNUSED nsfb_t *nsfb, nsfb_colour_t c)
 {
         return c;
 }
-
-#endif
 
 #define PLOT_TYPE uint32_t
 #define PLOT_LINELEN(ll) ((ll) >> 2)
